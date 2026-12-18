@@ -1,0 +1,72 @@
+[
+  {
+    "id": "F5 Joint",
+    "value": "1.15958",
+    "source": "paper/ctrlscores.tex"
+  },
+  {
+    "id": "F5 BC",
+    "value": "1.15860",
+    "source": "paper/ctrlscores.tex"
+  },
+  {
+    "id": "T1 Joint",
+    "value": "0.32192",
+    "source": "paper/ctrlscores.tex"
+  },
+  {
+    "id": "T1 BC",
+    "value": "0.32315",
+    "source": "paper/ctrlscores.tex"
+  },
+  {
+    "id": "T5 LocalFast vs LocalSlow",
+    "value": "$-0.731$",
+    "source": "paper/ctrldeltas.tex"
+  },
+  {
+    "id": "T5 LocalFast vs Joint",
+    "value": "$-0.061$",
+    "source": "paper/ctrldeltas.tex"
+  },
+  {
+    "id": "Z5 Reg",
+    "value": "$+0.120$",
+    "source": "paper/ctrldeltas.tex"
+  },
+  {
+    "id": "F5 Reg",
+    "value": "$+0.632$",
+    "source": "paper/ctrldeltas.tex"
+  },
+  {
+    "id": "T5 MemberCal vs BC",
+    "value": "$+1.203$",
+    "source": "paper/ctrldeltas.tex"
+  },
+  {
+    "id": "Z5 Up vs Down",
+    "value": "$-0.037$",
+    "source": "paper/ctrldeltas.tex"
+  },
+  {
+    "id": "Z5 Up vs Space",
+    "value": "$-0.264$",
+    "source": "paper/ctrldeltas.tex"
+  },
+  {
+    "id": "F5 Reg third period",
+    "value": "$-0.518$",
+    "source": "paper/ctrlfolds.tex"
+  },
+  {
+    "id": "T3 Space",
+    "value": "$+0.380$",
+    "source": "paper/ctrlfolds.tex"
+  },
+  {
+    "id": "T5 thinned period 3",
+    "value": "$-1.674$",
+    "source": "paper/ctrlsize.tex"
+  }
+]

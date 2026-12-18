@@ -49,14 +49,20 @@ def gate(size=9):
     )
 
 
-def fit(x, e, a, seed, steps, training=train, validation=val, custom=None):
+def fit(x, e, a, seed, steps, training=train, validation=val, custom=None, decay=False):
     torch.manual_seed(seed)
     net = gate(x.shape[-1]) if custom is None else custom
-    opt = torch.optim.Adam(net.parameters(), lr=0.012)
+    opt = (
+        torch.optim.AdamW(net.parameters(), lr=0.012, weight_decay=0.01)
+        if decay
+        else torch.optim.Adam(net.parameters(), lr=0.012)
+    )
 
     def tensors(sl):
         return [torch.from_numpy(b[sl].reshape(-1, b.shape[-1])) for b in (x, e)] + [
-            torch.from_numpy(np.tile(a, len(x[sl])))
+            torch.from_numpy(
+                np.tile(a, len(x[sl])) if a.ndim == 1 else a[sl].reshape(-1)
+            )
         ]
 
     X, E, A = tensors(training)

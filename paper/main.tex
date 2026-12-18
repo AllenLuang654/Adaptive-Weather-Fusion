@@ -9,9 +9,9 @@
 \definecolor{cvprblue}{rgb}{0.21,0.49,0.74}
 \usepackage[breaklinks,colorlinks,allcolors=cvprblue]{hyperref}
 \ifdefined\blindcopy
-\hypersetup{pdfauthor={},pdftitle={When Do Recent Errors Help Blend Global Weather Forecasts?}}
+\hypersetup{pdfauthor={},pdftitle={Bias Correction and Spatial Context for Global Weather Forecast Fusion Under Delayed Feedback}}
 \else
-\hypersetup{pdftitle={When Do Recent Errors Help Blend Global Weather Forecasts? A Controlled Study of Delayed Verification},pdfauthor={Guoli Wang}}
+\hypersetup{pdftitle={Bias Correction and Spatial Context for Global Weather Forecast Fusion Under Delayed Feedback},pdfauthor={Guoli Wang}}
 \fi
 \def\confName{CVPR}
 \def\confYear{2026}
@@ -22,7 +22,7 @@
 \newcommand{\coarse}{\ensuremath{5.625^\circ}}
 \newcommand{\fine}{\ensuremath{1.5^\circ}}
 \newcommand{\repo}{\url{https://github.com/AllenLuang654/Adaptive-Weather-Fusion}}
-\title{When Do Recent Errors Help Blend Global Weather Forecasts?\\A Controlled Study of Delayed Verification}
+\title{Bias Correction and Spatial Context for\\Global Weather Forecast Fusion Under Delayed Feedback}
 \ifdefined\blindcopy
 \author{Anonymous}
 \else
@@ -32,7 +32,7 @@
 \maketitle
 \begin{abstract}
 
-When forecasts disagree, a blend can change their weights. When all forecasts share a bias, the blend may need to leave their range. We separate these effects using GraphCast, FuXi and Pangu-Weather across 398 initializations in 2020. In a three-seed comparison, delayed local error history lowers day-five temperature RMSE by 1.92 millikelvin (mK). Subtracting a fraction of the recent signed error from a fixed blend saves 10.05\,mK. We then train a network that predicts both weights and a correction, with matched masks for current and historical spatial features. Across five seeds, enabling correction saves 6.18\,mK relative to a signed convex gate. Adding two scales of spatial context raises error by 1.165\,mK. Immediate day-one feedback shows no clear benefit once intervals include training randomness. On a finer grid, bias correction reduces both temperature error and the error in adjacent-cell differences. The evidence favors a simple correction for this archive and places limits on the value of additional spatial inputs.
+Forecast errors arrive late, yet they can reveal biases shared by several models. We study GraphCast, FuXi and Pangu-Weather on 398 initializations across three periods in 2020. Subtracting a validation-scaled mean error from a fixed blend reduces five-day temperature RMSE by 10.05 millikelvin (mK). A local neural blend with a learned correction improves on the corrected baseline by 1.23\,mK at day one but trails it by 1.19\,mK at day five. Adding two spatial scales lowers training error and raises held-out error for both temperature and geopotential at day five. Scaling the spatial inputs and using weight decay makes the geopotential difference inconclusive. For models trained at $1.5^\circ$, these controls reduce the temperature gap from 1.145 to 0.632\,mK. Immediate short-range feedback beats delayed feedback for temperature, yet its gain over omitting that channel is uncertain. These comparisons distinguish the effect of a spatial representation from the effects of optimization, calibration and the choice of baseline.
 
 \end{abstract}
 
@@ -43,7 +43,7 @@ Both decisions require a clock. Suppose that reference data become available fiv
 
 We investigate these decisions with archived forecasts from WeatherBench~2 \cite{wb2,archive}.  In October--December, GraphCast leads FuXi for five-day temperature forecasts, but FuXi leads at day ten (Fig.~\ref{fig:rank}). One fixed vector of weights per lead can already exploit this reversal. The harder question is how much a forecast improves when the weights also depend on current disagreement and recent local errors.
 
-We ask whether a model needs the magnitude, sign or spatial arrangement of earlier errors. A controlled experiment exposes these inputs separately to the same network. Two outputs let the model choose both a blend and a fraction of a recent bias field (Fig.~\ref{fig:design}). We test how the conclusions change when training seeds vary and when faster short-range feedback is available. Finally we check whether lower average error comes at the expense of spatial detail or threshold detection.
+We separate three decisions (Fig.~\ref{fig:design}). The first is whether to change the mixture or remove a shared bias. The second is whether neighboring errors improve on local history. The third is how recent a short-range error needs to be. We compare two grid spacings, vary the number of training dates within the same season and measure the hidden activations of the competing models. A directional control samples error history upstream and downstream of the forecast flow.
 
 \begin{figure*}[t]
 \centering
@@ -65,7 +65,7 @@ Time-adaptive training schemes trade local relevance against sample size \cite{s
 \paragraph{Global models and spatial verification.}
 GraphCast uses graph-based message passing \cite{graphcast}, Pangu-Weather uses three-dimensional networks \cite{pangu}, and FuXi chains models for different lead ranges \cite{fuxi}. TaiJi \cite{taiji} combines neural and physical forecasts through state-conditioned weights and an additive residual. We separate these operations and use a common correction field to compare weighting rules. WeatherBench and its successor support consistent gridded comparisons \cite{wb,wb2}. Studies of small-scale structure \cite{bonavita,effres} and record extremes \cite{records} motivate our changes of grid and threshold checks. We make no inference about underlying architecture from product rankings.
 \paragraph{What spatial context can encode.}
-Cubed-sphere convolutions \cite{weyn} and spherical Fourier operators \cite{sfno} address geometry in global prediction. Recurrent convolutions \cite{lstm}, learned trajectories \cite{traj} and space--time attention \cite{earth} can track evolving fields. Our inputs are summaries of already verified errors. A local stencil can detect a persistent error boundary but cannot follow a moving front over ten days. Related postprocessing work learns spatial corrections for global subseasonal forecasts \cite{sub}, models hourly temperature sequences \cite{hour} or combines networks with a Kalman filter \cite{kalman}. Our comparison holds the forecast products fixed and changes which historical fields the combination rule sees.
+Cubed-sphere convolutions \cite{weyn} and spherical Fourier operators \cite{sfno} address geometry in global prediction. Recurrent convolutions \cite{lstm}, learned trajectories \cite{traj} and space--time attention \cite{earth} can track evolving fields. Our historical inputs summarize verified errors. A local stencil can detect a persistent error boundary but cannot follow a moving front over ten days. Related postprocessing work learns spatial corrections for global subseasonal forecasts \cite{sub}, models hourly temperature sequences \cite{hour} or combines networks with a Kalman filter \cite{kalman}. Our comparison holds the forecast products fixed and changes which historical fields the combination rule sees.
 
 \section{Forecast combination}
 \subsection{Information available at issuance}
@@ -131,16 +131,35 @@ At each radius $r\in\{1,2\}$ grid steps, take the east, west, north and south sa
 \begin{equation}
 \tfrac{E-W}{2},\quad \tfrac{N-S}{2},\quad \tfrac{E+W+N+S}{4}-X.
 \end{equation}
-The first two measure directional change and the third captures local contrast. Multiple sampling rates expand context \cite{atrous}. We wrap longitude and reflect across each pole with a half-turn in longitude. The filters measure grid steps, whose physical lengths vary with latitude. They supply 54 channels to a learned pointwise projection. The operator has no wind input or explicit motion alignment.
+The first two measure directional change and the third captures local contrast. Multiple sampling rates expand context \cite{atrous}. We wrap longitude and reflect across each pole with a half-turn in longitude. The filters measure grid steps, whose physical lengths vary with latitude. They supply 54 channels to a learned pointwise projection. These filters have no explicit motion alignment.
 
 \paragraph{Matched masks.}
 The network reserves 69 inputs for $[g,u,v,s]$, three short-range errors and 54 spatial channels. Its 1,188 parameters have the same layout across seven variants. Masking replaces unused inputs by zero. \textbf{Unsigned} uses $[g,u,v]$ and \textbf{Signed} adds $s$. Both fix $q=0$. \textbf{Joint} learns $q$ from the signed local inputs. \textbf{Current} adds filters of $u$ alone and \textbf{Space} also filters $v$ and $s$. Finally, \textbf{Slow} and \textbf{Fast} add the latest eligible one-day error of each model, scaled by the one-day training scale and clipped as above. At issue $t$ the short forecasts were issued at $t-6$ and $t-1$ days respectively. Fast assumes immediate access to a reference at $t$ only for this extra channel. The main five-day history retains its five-day delay.
+
+\subsection{Separating spatial and calibration effects}
+\paragraph{Optimization.}
+Joint and Space activate 12 and 66 inputs respectively. Equal initial weights need not imply equal hidden variance \cite{glorot}. In the Reg variants we multiply active inputs by $\sqrt{12/K}$ for $K$ active channels and use AdamW \cite{adamw} with weight decay 0.01. SpaceScale and SpaceDecay vary these factors individually. We measure variance across examples for each hidden unit before tanh and count activations with absolute preactivation above two.
+
+\paragraph{Bias direction.}
+For \textbf{Member} we train the network with a bias estimate that follows the current weights,
+\begin{equation}
+\hat y=\sum_m w_m(f_m-q\bar e_m).
+\end{equation}
+Here $\bar e_m$ is the unscaled mean signed error over the eligible history. The same $q$ applies to all models. The weights apply to past member errors at their current values, so this estimate differs from the historical error of a time-varying gate. For JointCal and MemberCal we freeze the selected network and fit one intercept $c$ in $q=\operatorname{sigmoid}(z+c)$ on the same validation dates used to fit BC. This gives each model a scalar adjustment on recent data. It does not make the learned features or the checkpoint selection identical.
+
+\paragraph{Local feedback and directional sampling.}
+LocalFast and LocalSlow add the corresponding one-day error triplet to Joint, leaving spatial filters off. Two more 15-input networks instead sample the three signed five-day histories at one neighbor. From the current mean five-day geopotential forecast $\Phi$ we approximate geostrophic direction \cite{stull} by
+\begin{equation}
+\vec d\propto\operatorname{sign}(\sin\phi)
+(-\partial_\phi\Phi,\ \partial_\lambda\Phi/\cos\phi).
+\end{equation}
+Down selects the most aligned of eight adjacent cells and Up the opposite cell. Both fields use this forecast-derived direction. This one-step probe tests directional information without estimating a multiday trajectory. At day five, an eligible forecast was issued 10 to 23.5 days earlier. Its error describes weather 5 to 18.5 days before issuance.
 
 \section{Experimental protocol}
 \paragraph{Common weather cases.}
 We use the WeatherBench~2 conservative regrids of archived GraphCast, FuXi and Pangu-Weather forecasts and six-hourly ERA5 fields \cite{archive}. FuXi supplies 702 consecutive initializations at 00 and 12 UTC from January 1 through December 16, 2020. We match the other forecasts by initialization, and the reference by valid time. Coordinates determine the 500\,hPa level, which occupies different array positions in the archives. The ERA5 grids also have different first timestamps. The data reader checks these axes before assembling the samples.
 
-The primary grid has $64\times32$ cells at \coarse. We study 2\,m temperature (\temp{}, K) and 500\,hPa geopotential (\zvar{}, \zu) at days 1, 3, 5, 7 and 10. The transfer experiment uses $240\times121$ cells at \fine{} for temperature at days 1, 5 and 10. It reuses the coarse training scales, fitted coefficients and neural parameters. Features, including the local historical errors, are recomputed from the finer fields. We never fit on the fine grid.
+The primary grid has $64\times32$ cells at \coarse. We study 2\,m temperature (\temp{}, K) and 500\,hPa geopotential (\zvar{}, \zu) at days 1, 3, 5, 7 and 10. The transfer experiment uses $240\times121$ cells at \fine{} for temperature at days 1, 5 and 10. It reuses the coarse training scales, fitted coefficients and neural parameters. Features, including the local historical errors, are recomputed from the finer fields. We distinguish this frozen transfer from a separate day-five experiment that trains on fine-grid fields.
 
 \paragraph{Expanding training periods.}
 We use chronological evaluation to prevent training on later observations \cite{eval}. The three test periods in Table~\ref{tab:split} include both starts on each date. We refit each forward comparator before each period. Each forward fit starts at index 68 (February 4) after the history warm-up. Two 40-start gaps allow the longest lead and delay to elapse. Previously tested dates can enter a later fit or validation set once eligible. Within each test, eligible outcomes update the historical features. We never change model parameters during that test.
@@ -181,9 +200,12 @@ Method&Day 1&Day 3&Day 5&Day 7&Day 10&Day 1&Day 3&Day 5&Day 7&Day 10\\
 For the last period, we cross windows of 3, 7, 14 and 28 days with delays of 0, 1, 5 and 10 days. Each window of $w$ days uses $2w$ eligible starts in Eq.~\eqref{eq:history}. A zero delay still requires the forecast to have reached its valid time. We refit every configuration and its D comparator on $[96,386)$ to accommodate 56 historical starts plus a maximum wait of 40 starts. This matched experiment has a different training sample from the main comparison. We report the entire grid without selecting the best cell for further tests.
 
 \paragraph{Optimization.}
-We draw 2,048 issue--cell pairs uniformly with replacement per step. The loss is area-weighted squared error divided by $a^2$. Adam uses a learning rate of 0.012 for 500 steps. The checkpoint with lowest validation loss among ten checks spaced 50 steps apart is retained. Each original neural score averages separately scored fits with seeds 11, 29 and 47. The initial 930 distinct fits comprise 210 initial fits, 120 earlier D and DH5 fits, 90 Shift fits and 510 window-study fits including their D controls. Reused fits and reruns are counted once.
+We draw 2,048 issue--cell pairs uniformly with replacement per step. The loss is area-weighted squared error divided by $a^2$. Adam \cite{adam} uses a learning rate of 0.012 for 500 steps. The checkpoint with lowest validation loss among ten checks spaced 50 steps apart is retained. Each original neural score averages separately scored fits with seeds 11, 29 and 47. The initial 930 distinct fits comprise 210 initial fits, 120 earlier D and DH5 fits, 90 Shift fits and 510 window-study fits including their D controls. Reused fits and reruns are counted once.
 \paragraph{Day-five extension.}
 We train the seven masked variants and repeat D and DH5 for both variables on all three periods with seeds 11, 29, 47, 71 and 97. These 270 fits include 36 repeats of earlier runs. The matched variants share initialization and minibatch sequences within each seed. Masking keeps the tensor shapes fixed but changes the number of active input weights. In a separate check (\textbf{Refit}), we freeze DH5 and replace $\beta$ by a scalar fitted to its validation errors along the same direction $-\bar e_p$. This reuses the validation set for checkpoint selection and calibration.
+
+\paragraph{Resolution and sample size.}
+We repeat Joint and Space at days one and three on the coarse grid. At day five we also fit both on the \fine{} temperature grid. We sample 2,048 distinct training and validation centers per issue from the full fine fields and score all 29,040 cells per test issue. We keep seeds and dates matched. In a separate coarse-grid check we reduce each longer training set to 37 evenly spaced days over its original span. Supplements I and J give implementation details and complete scores.
 
 \paragraph{Verification.}
 Let $A_i$ be a cell's fractional spherical area, computed from the sine difference of its latitude edges, with polar edges capped at $\pm90^\circ$. For $N$ test starts we report
@@ -196,54 +218,45 @@ The square root follows both averages. The supplement gives mean absolute error 
 \paragraph{Uncertainty.}
 Forecast comparisons must preserve matching and dependence across weather cases \cite{hamill,testing,boot}. We resample circular blocks of 14 consecutive starts with replacement within each test period, trimming to its original length. Each of 5,000 draws uses identical indices for all methods, leads, variables and seeds. We recompute pooled RMSE for each fit before averaging over seeds. Secondary intervals are the 2.5th and 97.5th percentiles of paired differences.
 
-For the ten pooled DH5 minus D contrasts we also report simultaneous intervals. In each draw we center each difference on its observed value and divide by its bootstrap standard deviation. The 95th percentile of the largest absolute standardized deviation across the ten contrasts is 2.755. We add and subtract this multiple of each standard deviation.  We repeat the pooled pointwise analysis with three- and fourteen-day blocks.
+For the ten original pooled DH5 minus D contrasts we also report simultaneous intervals. In each draw we center each difference on its observed value and divide by its bootstrap standard deviation. The 95th percentile of the largest absolute standardized deviation across the ten contrasts is 2.755. We add and subtract this multiple of each standard deviation.  We repeat the pooled pointwise analysis with three- and fourteen-day blocks.
+
+Seed variability can affect comparisons based on few training runs \cite{variance,agarwal}. For all five-seed comparisons we draw five seed indices with replacement in each block replicate. Each index selects the same seed across folds and methods. We report both fixed-seed and crossed percentile intervals. The latter cover sampled starts and empirical seed variability, conditional on the training periods. All extension intervals are exploratory and pointwise.
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=.96\textwidth]{periods.pdf}
-\caption{History effects by test period. Negative values favor DH5. Each colored point compares the two separately fitted networks at the same lead. The three period estimates have pointwise 95\% intervals. Diamonds pool squared errors before taking the root and use simultaneous 95\% intervals across both variables and all five leads. The training set also grows over time.}
-\label{fig:periods}
+\includegraphics[width=.97\textwidth]{scales.pdf}
+\caption{Spatial versus local fusion across leads and grids. Blue circles compare Space with Joint. Green diamonds compare their scaled and regularized counterparts. Lines are paired 95\% intervals over seeds and weather blocks. Fine-grid points use direct training and all 398 test starts.}
+\label{fig:scales}
 \end{figure*}
 
-Seed variability can affect comparisons based on few training runs \cite{variance,agarwal}. For the day-five extension we draw five seed indices with replacement in each block replicate. Each index selects the same seed across folds and methods. We report both fixed-seed and crossed percentile intervals. The latter cover sampled starts and empirical seed variability, conditional on the training periods. All extension intervals are exploratory and pointwise.
-
 \section{Results}
-\subsection{Does local history help across periods?}
+\subsection{Local history across periods}
 Table~\ref{tab:pooled} reports the forward experiment. At day five, the mean of the three temperature forecasts scores 0.94219\,K. Fitting one constant vector per lead lowers that error to 0.93640\,K. D reaches 0.93549\,K and DH5 reaches 0.93357\,K. The extra gain from the local history is 1.92\,mK, about 0.21\% of D's RMSE. The simultaneous interval for DH5 minus D is $[-2.54,-1.31]$\,mK.
 
 The pooled temperature differences favor DH5 at days one, three, five and ten after simultaneous adjustment (Fig.~\ref{fig:periods}). Their magnitudes are 3.18, 2.38, 1.92 and 1.25\,mK. At day seven the interval includes zero. The five-day gain is 1.79\,mK in June--July, 0.87\,mK in August--September and 2.92\,mK in October--December. At day ten the middle period reverses the sign. In the pooled sample the difference between DH5 and Simplex at day ten is $-3.80$\,mK, with a pointwise interval of $[-9.15,0.82]$\,mK. A network can improve on D while leaving its advantage over a fixed mixture uncertain.
 
 The geopotential results are less consistent. At day one DH5 reduces pooled RMSE by 0.023\,\zu{} relative to D. At day three DH5 has a higher error in all three periods. The pointwise interval for that increase excludes zero, but the simultaneous interval includes it. At days five through ten the primary intervals span zero. At day ten Simplex has lower pooled geopotential error than either pointwise network.
 
-\begin{figure*}[t]
-\centering
-\includegraphics[width=.98\textwidth]{ablation.pdf}
-\caption{Day-five ablations on 398 starts with five seeds. Negative values favor the first method. Blue intervals vary weather blocks alone. Orange intervals also resample seeds. The comparison of Fast and Slow changes the age of the one-day feedback. See Supplement F for exact estimates.}
-\label{fig:ablation}
-\end{figure*}
+\subsection{Spatial matching and signed bias}
+For day-five temperature, DH5 beats D on 160 of 199 days (Fig.~\ref{fig:daily}) and beats Shift by 1.80\,mK. Rotating the history preserves latitude but changes terrain and land cover. The experiment tests local matching without isolating the underlying cause.
 
-\subsection{Location and day-to-day consistency}
-At day five, Shift scores 0.93537\,K versus 0.93357\,K for DH5. The gain of 1.80\,mK (pointwise interval 1.46--2.14\,mK) is close to the gain over D. The rotation changes land, ocean and terrain context simultaneously.
+Correcting Simplex lowers RMSE from 0.93640 to 0.92635\,K (Fig.~\ref{fig:correction}). The 10.05\,mK gain is more than five times the effect of adding local history to D. The fitted correction removes 31\%, 27\% and 33\% of the estimated bias across successive periods. Applying that field to both networks shrinks the history advantage to 0.86\,mK (pointwise interval 0.46--1.28). For errors $u$ and $v$, subtracting $b$ from each changes their squared-error gap by $-2b(u-v)$, even though their forecast difference stays fixed.
 
-DH5 beats D on 160 of 199 days (Fig.~\ref{fig:daily}). For each UTC day we compute RMSE over both starts, then average over seeds. Daily changes range from $-9.58$ to $+5.82$\,mK. Shared weather systems make adjacent days dependent.
+\subsection{Lead time and spatial scale}
+We now use five seeds. For day-five temperature, DH5+BC scores 0.92551\,K versus 0.92635\,K for BC. Their difference has a crossed interval of $[-1.83,0.14]$\,mK. Joint improves on the signed convex gate by 6.18\,mK but trails BC by 1.19\,mK. At day one the ranking reverses. Joint beats BC by 1.23\,mK (interval 0.96--1.53). The same architecture can add value at a shorter lead. Full day-five scores and crossed intervals appear in Supplement F and Fig.~\ref{fig:ablation}.
 
-\subsection{How much can a bias correction explain?}
-For five-day temperature, BC reduces Simplex error from 0.93640 to 0.92635\,K (Fig.~\ref{fig:correction}). The 10.05\,mK reduction is over five times the incremental effect of history in the matched gate comparison. BC uses the sign of the errors, which is discarded when computing the historical RMSE ratios. The corrected blend can fall outside the range of the three forecasts. At day five, the validation fits subtract 31\%, 27\% and 33\% of the recent mean error in successive periods.
+\paragraph{Neighboring errors.}
+The original CNN with current predictors only beats DH5 on late-period geopotential at days three, five and ten (Supplement C). Holding the joint head fixed changes the comparison. Space minus Joint for temperature is $+0.641$, $+0.380$ and $+1.165$\,mK at days one, three and five (Fig.~\ref{fig:scales}). For geopotential the corresponding differences are $-0.013$, $+0.112$ and $+0.333$\,\zu{}. The day-one geopotential interval crosses zero.
 
-The common-correction experiment holds this extra freedom fixed. At day five D+BC reaches 0.92613\,K and DH5+BC reaches 0.92527\,K. The gap shrinks to 0.86\,mK with a pointwise interval of 0.46--1.28\,mK. At days one and three, the corresponding gains are 1.54 and 0.48\,mK. Intervals include zero at days seven and ten. At day three, BC alone slightly outperforms DH5+BC despite the latter's advantage over D+BC.
+\paragraph{Direct fine-grid fitting.}
+The two coarse offsets span roughly 625 and 1,250\,km at the equator. The fine offsets span about 167 and 334\,km. At \fine{}, the day-five temperature penalty is 1.145\,mK. With input scaling and weight decay it falls to 0.632\,mK (interval 0.134--1.138). In the last period alone SpaceReg leads JointReg by 0.518\,mK, but the difference interval $[-1.334,0.318]$ includes zero. Across all three periods, the fine-grid BC baseline scores 1.15860\,K, compared with 1.15958\,K for Joint. These scores use more dates than the transfer experiment in Table~\ref{tab:fine}.
 
-The direct comparison with corrected Simplex asks whether a neural gate still helps when a simple correction is available. At day five, DH5+BC improves on BC by 1.08\,mK (pointwise interval 0.18--1.95\,mK). This comparison includes the effects of both current disagreement and delayed history.
+\subsection{Diagnosing the spatial comparison}
+At day five, unregularized Space fits the sampled training cases better and scores worse on test in every coarse period for both fields (Supplement J). The training and test gaps have opposite signs in Fig.~\ref{fig:gaps}. This pattern is consistent with overfitting. It does not identify training length as its cause. In the last period, thinning 318 training starts to 74 changes the temperature gap from $+0.522$ to $-1.674$\,mK. For geopotential, thinning increases the gap in the second period and decreases it in the third.
 
-For errors $u$ and $v$ and a common correction $b$, the squared-error gap changes by $-2b(u-v)$. This explains how the gain can shrink even though the forecast difference stays fixed.
+Across the three periods, initial Space variance is about 2.3 times Joint variance for temperature and 1.8 times for geopotential. A 5.5-fold increase would require equal average variance contributions and negligible cross terms. Across periods and fields, the largest mean fraction of Space activations above our saturation threshold at the selected checkpoint is 1.61\%. The evidence for pervasive saturation is weak.
 
-\subsection{Can spatial context replace simple correction?}
-We now switch to the five-seed day-five experiment (Fig.~\ref{fig:ablation}). For temperature, DH5 beats D by 1.73\,mK. The crossed interval for DH5+BC minus D+BC is $[-1.24,-0.18]$\,mK, but against BC it is $[-1.83,0.14]$\,mK. The five-seed temperature RMSE is 0.92551\,K for DH5+BC versus 0.92635\,K for BC. The standard deviation of the five DH5+BC scores is 0.53\,mK. An advantage of this size is sensitive to which fits enter the analysis.
-
-\paragraph{Signed errors and calibration.}
-Signed reduces temperature error by 0.37\,mK relative to Unsigned, with a crossed interval spanning zero. Joint improves on Signed by 6.18\,mK but trails DH5+BC by 2.04\,mK. These networks also differ in input dimension and optimization. A more direct test of overcorrection is to hold DH5 fixed. Refit reduces the mean temperature correction fraction from 0.31 to 0.29, 0.27 to 0.22 and 0.33 to 0.30 in successive periods. Yet its pooled RMSE increases by 0.27\,mK (interval 0.08--0.47). A smaller validation coefficient does not establish harmful overcorrection on the test data.
-
-\paragraph{Spatial ablations.}
-The original CNN using current disagreement and coordinates beats DH5 on October--December geopotential at days three, five and ten (Supplement C). At day five it scores 226.18 versus 226.32\,\zu. This comparison changes both architecture and inputs. With the joint head held fixed, adding spatial disagreement alone (Current minus Joint) gives inconclusive changes under crossed resampling. Adding neighborhood history on top of Current raises error by 0.57\,mK for temperature and 0.228\,\zu{} for geopotential. Space trails Joint by 1.165\,mK and 0.333\,\zu{}, respectively. The largest penalties occur in the shortest training period. Limited training data and changing seasons remain confounded.
+For geopotential the Reg comparison gives $+0.120$\,\zu{} with interval $[-0.078,0.321]$. Scaling alone lowers Space error by 0.237\,\zu{}, compared with 0.006 for weight decay alone. For coarse temperature the Reg penalty remains 1.307\,mK. The scaling intervention can also attenuate useful signals. For example, initial temperature variance in the first period falls to 0.0071 for SpaceReg versus 0.0173 for JointReg. Thus the result depends on the field and optimization choices.
 
 \begin{figure*}[t]
 \centering
@@ -252,16 +265,15 @@ The original CNN using current disagreement and coordinates beats DH5 on October
 \label{fig:local}
 \end{figure*}
 
-\paragraph{Can fresher observations help?}
-For temperature, Fast minus Slow is $-0.41$\,mK. The weather-only interval $[-0.63,-0.19]$ becomes $[-0.96,0.14]$ when we resample seeds. Neither variable shows a clear gain from adding Fast to Space. One fresh error field may be a noisy proxy for medium-range skill.
+\subsection{Calibration and freshness}
+\paragraph{Calibration controls.}
+Fitting a validation intercept improves Joint temperature RMSE by 0.156\,mK, with an interval spanning zero. JointCal and MemberCal still trail BC by 1.038 and 1.203\,mK. Refit, which retunes a fixed scalar for DH5, raises error by 0.268\,mK. The interval for MemberCal minus JointCal spans zero. In these comparisons the calibration dates and bias direction alone do not explain the ranking.
 
-\subsection{How old can useful history be?}
-Figure~\ref{fig:window} separates the number of cases used to estimate reliability from their age. For one-day temperature and a five-day delay, increasing the window from 3 to 28 days changes the relative RMSE reduction from 0.37\% to 0.74\%. At a fixed 28-day window, increasing the delay from zero to ten days reduces the gain from 0.99\% to 0.605\%. A longer window retains older cases but can stabilize a noisy estimate.
+\paragraph{Short-range feedback.}
+On the spatial backbone, Fast minus Slow is $-0.411$\,mK with interval $[-0.962,0.140]$. Removing the 54 filter channels gives a clearer relative difference. LocalFast beats LocalSlow in all three periods and by 0.731\,mK overall (interval 0.075--1.598). Against Joint without either channel, the gain is only 0.061\,mK with a difference interval of $[-0.787,0.599]$. Fresh information improves on stale feedback here, but may add little to a gate that already sees local history.
 
-For day-five temperature, all 16 combinations reduce the matched D error, with improvements from 0.07\% to 0.41\%. All 80 temperature cells across five leads have negative point estimates. They share a test period and are highly dependent. The changes at day ten are below 0.16\% in magnitude. For geopotential, all 16 settings improve day one, while none improve day seven. We do not interpret the best cell as a tuned deployment policy.
-
-\paragraph{Holding the network fixed.}
-With the original DH5 parameters, changing only the history delay from ten days to one reduces day-one and day-three temperature error by 0.81 and 0.84\,mK. All remaining intervals for this contrast include zero (Supplement D).
+\paragraph{Upstream control.}
+For geopotential, Up beats Space by 0.264\,\zu{} (interval 0.064--0.484). Up also uses fewer inputs. Against the dimension-matched Down control the gap shrinks to $-0.037$\,\zu{} with interval $[-0.183,0.106]$. Neither variable shows a clear directional advantage. A single forecast direction can be a poor proxy for motion throughout that interval.
 
 \begin{table}[t]
 \centering
@@ -285,14 +297,11 @@ A lower pointwise error can hide smoothing \cite{smooth}. We measure adjacent-ce
 \paragraph{Threshold events.}
 For October--December cold events below the local fifth percentile, DH5+BC improves the day-five critical success index over BC (0.474 versus 0.465). Yet BC has lower RMSE on observed cold cases (0.958 versus 0.977\,K). Supplement D reports both tails and Supplement H explains the thresholds.
 
-\paragraph{What a fixed neighborhood misses.}
-For a five-day lead and five-day delay, the 28 eligible forecasts were issued 10 to 23.5 days earlier. Their valid times precede issuance by 5 to 18.5 days. An error tied to a fixed surface feature could recur at the same location. A moving disturbance might instead require following a trajectory. The maps show differences in local error, without attributing them to terrain or transport. Neither the stencil nor the longitude shift identifies that physical mechanism.
-
 \section{Limitations}
-Training grows from 74 to 318 starts as the seasons change. The three periods share historical data and some valid times across leads. The bootstrap treats periods separately and conditions on fitted parameters. Only the ten original primary contrasts receive simultaneous intervals. ERA5 delays are simulated. The Fast comparison does not evaluate a live analysis product. Five seeds give a limited estimate of training variability. All products are learned forecasts. Both grids cover the same year. The 1.5-degree evaluation transfers coarse parameters and does not test training at finer resolution. The results cannot establish performance in other years, at individual stations or in a blend with a physics-based model.
+All three products are learned forecasts evaluated against ERA5 in 2020. Thinning preserves the training span but changes the sampled weather. Finer grids change both physical offsets and field statistics. Fast uses idealized immediate verification. Five seeds give a limited estimate of training variability and only the original ten contrasts have simultaneous intervals. The follow-up comparisons are exploratory.
 
 \section{Conclusion}
-For day-five temperature, correcting Simplex saves 10.05\,mK, compared with 1.73\,mK for adding history to D across five seeds. A jointly learned residual helps a convex gate, but the simpler validation-scaled correction performs better here. Two-scale local contrasts do not recover useful day-five geopotential information. Their failure leaves open whether tracking moving structures with wind or learned trajectories would help.
+For temperature, a learned local correction beats a corrected fixed blend at one day and trails it at five. The geopotential penalty for spatial inputs shrinks substantially after scaling. The matched downstream control gives little evidence that the network exploits flow direction. These results support evaluating spatial fusion against a calibrated local model at each lead and resolution.
 
 \paragraph{Reproducibility.}
 We used the ARIS Codex workflow for design, implementation, review and writing.

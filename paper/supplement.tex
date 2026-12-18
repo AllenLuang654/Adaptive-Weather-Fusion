@@ -214,3 +214,80 @@ We bin the original test by the range of the three current predictions. Cutoffs 
 For each coarse cell, calendar month and UTC slot, we estimate the 5th and 95th percentiles of ERA5 temperature from 1991--2019. We compare forecasts and references with the same thresholds. The critical success index (CSI) divides area-weighted hits by the sum of hits, misses and false alarms. At day five the hot CSI rises from 0.468 for D to 0.474 for DH5. The cold CSI rises from 0.446 to 0.459. Yet the cold-case RMSE of DH5 is 0.993\,K, higher than the 0.976\,K of Simplex. A better classification can coexist with larger errors on actual cold cases. With correction, DH5+BC raises cold CSI to 0.474 versus 0.465 for BC. On observed cold cases BC has lower RMSE (0.958 versus 0.977\,K). These diagnostics count cell--time events, so a long-lived system contributes multiple observations.
 
 Conditioning an error score on observed extremes can reward a forecast that overpredicts events \cite{dilemma}. We therefore report conditional errors alongside hit rates and false alarms computed over the full sample. Percentile exceedances on a coarse grid are distinct from local records or heat-wave episodes.
+\clearpage
+\section*{I. Matched spatial, calibration and flow controls}
+\noindent T and Z denote temperature and geopotential at \coarse. F denotes temperature trained directly at \fine. A trailing number gives the lead in days. Every score uses 398 test starts. For neural models we pool squared errors over starts before taking the root for each of five seeds, then average the seed scores. A dash marks an unevaluated condition.
+\begin{center}
+\captionof{table}{Test RMSE by variable and lead. T and F are in K and Z in \zu. The fine-grid BC and networks use fine-grid training fields. Table~\ref{tab:fine} separately reports transfer from the coarse grid over 154 starts.}
+\footnotesize
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+Method&T1&Z1&T3&Z3&T5&Z5&F5\\\midrule
+\csname @@input\endcsname ctrlscores.tex
+\bottomrule\end{tabular*}
+\end{center}
+\begin{center}
+\captionof{table}{Day-five RMSE differences, A minus B, and paired 95\% intervals resampling weather blocks and seeds. Temperature differences are in mK. All intervals in Supplements I and J are exploratory and pointwise.}
+\footnotesize\setlength{\tabcolsep}{1.5pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrr@{}}
+\toprule
+&&\multicolumn{2}{c}{T5}&\multicolumn{2}{c}{Z5}&\multicolumn{2}{c}{F5}\\
+A&B&Diff.&Interval&Diff.&Interval&Diff.&Interval\\\midrule
+\csname @@input\endcsname ctrldeltas.tex
+\bottomrule\end{tabular*}
+\end{center}
+\paragraph{Resolution.}
+The fine-grid reader extends the temperature archive to January 1. It checks that all three forecasts and ERA5 agree at the overlap with the earlier transfer archive. We sample centers uniformly without replacement separately at each issue with random seed 2421, holding the center sets fixed across networks and optimization steps. Neighborhood features use the full field. The training scales and Simplex weights use all training cells. We keep the sampled centers fixed across seeds. BC uses the same validation centers as neural checkpoint selection. Coarse grids have cell centers offset from each pole. The fine grid includes both poles, so reflection skips the repeated pole row before the longitude shift.
+\paragraph{Calibration and orientation.}
+For each seed we evaluate validation loss over 33 equally spaced intercepts in $[-8,8]$, refine the best interval by bounded scalar minimization and include zero and both endpoints as candidates. Historical errors in the correction are unclipped. The predictor channels alone are clipped. For Up and Down we take centered differences of the ensemble mean geopotential. We rank neighbors by the projection onto their unit displacement vectors, scaling zonal offsets by $\cos\phi$. Where $|\phi|<10^\circ$, $|\phi|>80^\circ$ or the gradient vanishes, both variants use the center. No verifying wind or future analysis enters this calculation.
+
+\clearpage
+\section*{J. Training diagnostics and the effect of label density}
+\begin{center}
+\captionof{table}{Spatial minus local RMSE for matched training and testing. Columns 1--3 are the chronological test periods in Table~\ref{tab:split}. Intervals apply to pooled differences. Units are mK for T and F, \zu{} for Z.}
+\footnotesize
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lllrrrrr@{}}
+\toprule
+Task&Spatial&Local&1&2&3&Pooled&Interval\\\midrule
+\csname @@input\endcsname ctrlfolds.tex
+\bottomrule\end{tabular*}
+\end{center}
+\begin{center}
+\captionof{table}{Day-five preactivation diagnostics and RMSE. For each fit, 32,768 training pairs sampled with replacement provide a shared probe. We average the 16 unit variances and record the percentage of preactivations exceeding two in magnitude before training and at the selected checkpoint. Each row averages five seeds. RMSE uses K for T and \zu{} for Z.}
+\footnotesize\setlength{\tabcolsep}{2.3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lllrrrrrrr@{}}
+\toprule
+&&&\multicolumn{2}{c}{Initial}&\multicolumn{2}{c}{Selected}&\multicolumn{3}{c}{RMSE}\\
+Field&Period&Model&Var.&Sat. (\%)&Var.&Sat. (\%)&Probe&Valid.&Test\\\midrule
+\csname @@input\endcsname ctrlprobes.tex
+\bottomrule\end{tabular*}
+\end{center}
+\begin{center}
+\captionof{table}{Change in the Space minus Joint gap when retaining only 74 labeled starts. We subtract the full-data gap from the thinned gap within each paired bootstrap draw. The first period already has 74 starts. Units follow the first table on this page.}
+\footnotesize
+\begin{tabular*}{.97\linewidth}{@{\extracolsep{\fill}}llrrrrr@{}}
+\toprule
+Field&Period&Full starts&Full gap&Thinned gap&Change&95\% interval\\\midrule
+\csname @@input\endcsname ctrlsize.tex
+\bottomrule\end{tabular*}
+\end{center}
+\noindent We retain both UTC slots on 37 evenly spaced days including the endpoints, refit normalization and Simplex, and train both networks again. History still uses all eligible observations. We hold validation and test sets fixed. This check changes supervision density without simulating a shorter history archive.
+\clearpage
+\section*{K. Error differences across training and test periods}
+\begin{center}
+\includegraphics[width=.88\textwidth]{gaps.pdf}
+\captionof{figure}{Space minus Joint at day five. Training bars use the common probe in Supplement J. Each pair compares models on the same cases. Absolute RMSE levels across the three splits depend on different weather.}
+\label{fig:gaps}
+\end{center}
+\begin{center}
+\centering
+\includegraphics[width=.86\textwidth]{periods.pdf}
+\captionof{figure}{History effects by test period. Negative values favor DH5. Each colored point compares the two separately fitted networks at the same lead. The three period estimates have pointwise 95\% intervals. Diamonds pool squared errors before taking the root and use simultaneous 95\% intervals across both variables and all five leads. The training set also grows over time.}
+\label{fig:periods}
+\end{center}
+\begin{center}
+\centering
+\includegraphics[width=.87\textwidth]{ablation.pdf}
+\captionof{figure}{Day-five ablations on 398 starts with five seeds. Negative values favor the first method. Blue intervals vary weather blocks alone. Orange intervals also resample seeds. The comparison of Fast and Slow changes the age of the one-day feedback. See Supplement F for exact estimates.}
+\label{fig:ablation}
+\end{center}

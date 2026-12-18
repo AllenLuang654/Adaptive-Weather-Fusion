@@ -1,20 +1,28 @@
 # Adaptive Weather Fusion
 
-**When Do Recent Errors Help Blend Global Weather Forecasts? A Controlled Study of Delayed Verification**
+**Bias Correction and Spatial Context for Global Weather Forecast Fusion Under Delayed Feedback**
 
 Guoli Wang · English course research report · Revised December 2026
 
-[Read the paper](paper/Adaptive-Weather-Fusion.pdf) · [Forward scores](results/forward-scores.csv) · [Paired intervals](results/forward-ci.csv) · [Window study](results/factorial-scores.csv) · [Spatial study](results/spatial-scores.csv) · [Review response](aris/SPATIAL_REPORT.md)
+[Read the paper](paper/Adaptive-Weather-Fusion.pdf) · [Forward scores](results/forward-scores.csv) · [Paired intervals](results/forward-ci.csv) · [Window study](results/factorial-scores.csv) · [Spatial study](results/spatial-scores.csv) · [Latest review response](aris/CONTROLS_REPORT.md)
 
 When verification arrives five days late, how much can recent local errors help combine GraphCast, FuXi and Pangu-Weather? The study separates two uses of past errors. A neural gate changes the weights of the three forecasts according to their relative reliability. A bias correction subtracts a fraction of the recent signed error and can move the blend outside the range of its inputs.
 
-## Day-five stress test
+## Fourth iteration
+
+The signed paper has eight pages of main text and 21 pages in total, including 49 references, 13 figures and 21 tables. The new controls test shorter leads, direct 1.5° training, input scaling and AdamW, matched validation calibration, member-specific error histories, day-one feedback without spatial filters, and a geostrophic upstream/downstream comparison.
+
+The local joint network improves on the bias-corrected fixed blend by 1.23 mK for day-one temperature but trails it by 1.19 mK at day five. For day-five geopotential the spatial minus local RMSE gap is +0.333 m² s⁻² in the original pair and +0.120 after scaling and weight decay. The latter interval spans zero. See [all control scores](results/control-scores.csv), [paired differences](results/control-deltas.csv), [activation statistics](results/control-diagnostics.csv) and [thinning](results/thinning.csv).
+
+The fine-grid extension fits day-five networks in all three periods. Each issue contributes 2,048 randomly selected training or validation centers and their full-resolution neighborhoods. Evaluation uses all 29,040 cells for each of 398 test starts. The earlier frozen transfer experiment below still uses 154 starts.
+
+## Earlier day-five stress test
 
 The third version compares seven masked variants of a 1,188-parameter network. A joint head estimates three mixture weights and a bounded fraction of the rolling signed error. Fixed filters at one and two grid steps use periodic longitude and reflect across the poles. Two variants also observe the latest eligible one-day error under immediate verification or a five-day delay.
 
 Across five seeds, enabling the residual decreases temperature RMSE by 6.178 mK compared with the signed convex model. Adding spatial filters to the joint model increases error by 1.165 mK. The original corrected neural blend scores 0.92551 K versus 0.92635 K for corrected Simplex. Their difference has a crossed 95% interval of −1.830 to 0.139 mK. The comparison uses 398 starts. The transfer and event analyses reuse the original 154 starts and three seeds.
 
-See [paired weather and seed intervals](results/spatial-ci.csv), [fine-grid comparisons](results/fine-correction.csv), [corrected event scores](results/corrected-events.csv), [neighbor differences](results/edge-scores.csv) and [calibration](results/calibration.csv). The 18-page report contains eight pages of main text, 45 references, 11 figures and 16 tables including the supplement.
+See [paired weather and seed intervals](results/spatial-ci.csv), [fine-grid comparisons](results/fine-correction.csv), [corrected event scores](results/corrected-events.csv), [neighbor differences](results/edge-scores.csv) and [calibration](results/calibration.csv).
 
 ## Original three-seed results
 
@@ -41,20 +49,20 @@ python -m pip install -r requirements.txt
 python src/test_study.py
 python src/test_revision.py
 python src/test_spatial.py
+python src/test_controls.py
 bash reproduce.sh report
 ~~~
 
-The report command uses the archived per-issue losses and diagnostic records. It recalculates the scores and 5,000 paired circular-block replicates, generates all eleven figures and table rows, then checks the new summaries against the losses. This path needs no weather download, GPU or provider model weights. For a quick numerical audit of the original forward and window studies run `python src/check_report.py`.
+The report command uses the archived per-issue losses and diagnostic records. It recalculates the scores and 5,000 paired circular-block replicates, generates all thirteen figures and table rows, then checks the new summaries against the losses. This path needs no weather download, GPU or provider model weights. For a quick numerical audit of the original forward and window studies run `python src/check_report.py`.
 
 The LaTeX source uses the [CVPR 2026 author kit](https://github.com/cvpr-org/author-kit/releases/tag/CVPR2026-v1%28latex%29). A Tectonic installation may need network access on its first compile.
 
 ~~~bash
 mkdir -p build
 tectonic -X compile paper/main.tex --outdir build
-tectonic -X compile paper/blind.tex --outdir build
 ~~~
 
-The review rendering in `build/blind.pdf` removes the author and repository link and uses XXXX for the unassigned paper ID. The repository itself is public and identifies the author. The signed document is `build/main.pdf`. The text describes the archived run. Narrative numbers and the hardware timing are fixed text. Generated tables and figures use the results in this checkout.
+The signed document is `build/main.pdf`. The text describes the archived run. Narrative numbers and the hardware timing are fixed text. Generated tables and figures use the results in this checkout.
 
 ## Refit all models from the public data
 
@@ -62,9 +70,9 @@ The review rendering in `build/blind.pdf` removes the author and repository link
 bash reproduce.sh all
 ~~~
 
-This command downloads the [WeatherBench 2 archives](https://weatherbench2.readthedocs.io/en/latest/data-guide.html), aligns initialization and valid times with ERA5, checks fields against their source coordinates, runs twelve protocol tests and a smoke fit, then trains the gates and rebuilds the analysis. The 930 earlier fits include 210 original fits, 120 earlier D and DH5 fits, 90 rotated-history controls, and 510 matched window and delay fits. The extension includes 270 fits, 36 repeated from the earlier study, for 1,164 distinct configurations. Calibration reuses the same DH5 fits.
+This command downloads the [WeatherBench 2 archives](https://weatherbench2.readthedocs.io/en/latest/data-guide.html), aligns initialization and valid times with ERA5, checks fields against their source coordinates, runs seventeen protocol tests and a smoke fit, then trains the gates and rebuilds the analysis. The 930 earlier fits include 210 original fits, 120 earlier D and DH5 fits, 90 rotated-history controls, and 510 matched window and delay fits. The extension includes 270 fits, 36 repeated from the earlier study, for 1,164 distinct configurations. Calibration reuses the same DH5 fits. The fourth study adds 490 distinct fits after excluding 60 repeated comparisons, bringing the total to 1,654.
 
-Use a fresh checkout for comparisons. The full command overwrites evaluation records and machine-specific timing. The original data cache occupied about 4.2 GiB. Set WB_CACHE to change its location and WORKERS to change download concurrency. Restarting the command reuses cached chunks. Raw forecast fields and reanalysis fields remain with the providers.
+Use a fresh checkout for comparisons. The full command overwrites evaluation records and machine-specific timing. The expanded cache occupied about 7.2 GiB. Set WB_CACHE to change its location and WORKERS to change download concurrency. Restarting the command reuses cached chunks. Raw forecast fields and reanalysis fields remain with the providers.
 
 ## Evaluation design
 
@@ -74,7 +82,13 @@ Use a fresh checkout for comparisons. The full command overwrites evaluation rec
 - The original 154-start test includes additional ablations, threshold events and a 240 × 121 temperature transfer at 1.5° on days 1, 5 and 10. The 4 × 4 sensitivity study uses matched training indices [96, 386) for every configuration and control.
 - The two earlier periods were added after the original test. These retrospective checks all use 2020. The finer grid covers the same weather. Generalization to other years and station observations remains open.
 
-## New experiment files
+## Fourth iteration files
+
+Use src/fine_data.py to extend the fine archive and src/fine_fit.py and src/fine_baseline.py to fit the networks and baseline. The original transfer analysis uses a separate input archive. The coarse controls run through src/controls.py. The scripts control_report.py, size_control.py, control_plots.py and check_controls.py aggregate, illustrate and audit the new analyses. The full command runs them in order.
+
+In results/controls.npz keys start with T, Z or F followed by the lead and method, e.g. T5_LocalFast and F5_SpaceReg. F means direct fine-grid training in this file. Seed rows are 11, 29, 47, 71 and 97, or a single row for deterministic methods. Columns follow issuance order. The thinned networks have separate arrays in results/thinned.npz. Archived fits and losses suffice for offline reporting.
+
+## Earlier experiment files
 
 The extension uses src/spatial.py for the masked networks, src/recalibrate.py for validation-only calibration, src/structure.py for corrected events and edge statistics, and src/spatial_report.py and src/spatial_plots.py for reporting. In results/spatial.npz and results/calibration.npz, keys concatenate T or Z with a method name. For example, TSpace holds a 5 × 398 array of area-weighted squared errors. BC has one deterministic row. The seed draw is shared across periods and models within each bootstrap replicate. See [the full response](aris/SPATIAL_REPORT.md) for scope and limitations.
 
