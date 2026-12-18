@@ -1,0 +1,16 @@
+.agents/
+.aris/
+AGENTS.md
+__pycache__/
+*.pyc
+.DS_Store
+*.aux
+*.log
+*.bbl
+*.blg
+*.out
+*.pt
+.venv/
+data/
+.ruff_cache/
+build/

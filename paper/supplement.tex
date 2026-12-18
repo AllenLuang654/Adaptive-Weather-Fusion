@@ -1,0 +1,65 @@
+\onecolumn
+\captionsetup{hypcap=false}
+\section*{Supplementary results}
+\noindent\textbf{Reading the tables.} T denotes \coarse{} temperature, Z denotes \coarse{} geopotential, and F denotes \fine{} temperature. For each difference, a negative number favors the first method. Intervals are unadjusted and conditional on the trained fits. Changing the block length from seven days to three or fourteen days preserves the zero-crossing classification of the DH5 versus D intervals. For example, at day five the T interval in mK is $[-3.74,-2.11]$ with three-day blocks and $[-4.03,-2.03]$ with fourteen-day blocks.
+
+\begin{center}
+\captionof{table}{Paired RMSE differences and 95\% intervals. Temperature is in K and geopotential in \zu. D is fitted separately with the same architecture and history masked. Fixed1 and Fixed10 use the same fitted DH5 parameters.}
+\label{tab:interval}
+\footnotesize\setlength{\tabcolsep}{3.0pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+& &\multicolumn{2}{c}{DH5 minus D}&\multicolumn{2}{c}{DH5 minus Simplex}&\multicolumn{2}{c}{Fixed1 minus Fixed10}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(l){7-8}
+Field&Day&Diff.&Interval&Diff.&Interval&Diff.&Interval\\\midrule
+\csname @@input\endcsname cirows.tex 
+\bottomrule
+\end{tabular*}
+\end{center}
+
+\begin{center}
+\captionof{table}{Cold and hot temperature events at \coarse. POD is hits divided by hits plus misses. FAR is false alarms divided by hits plus false alarms. The final column of each group gives RMSE in K on observed events. Each metric uses area weights.}
+\small
+\begin{tabular*}{.96\linewidth}{@{\extracolsep{\fill}}rlrrrrrrrr@{}}
+\toprule
+&&\multicolumn{4}{c}{Below the 5th percentile}&\multicolumn{4}{c}{Above the 95th percentile}\\
+\cmidrule(lr){3-6}\cmidrule(l){7-10}
+Day&Method&CSI&POD&FAR&RMSE&CSI&POD&FAR&RMSE\\\midrule
+\csname @@input\endcsname eventrows.tex 
+\bottomrule
+\end{tabular*}
+\end{center}
+\noindent Day five includes 9,521 cold and 26,736 hot cell--time observations before area weighting. Counts can differ because thresholds come from a different period and the valid dates change with lead. The repository includes the complete event counts and all model variants. The table compares the four methods most directly relevant to the incremental effect of history.
+
+\clearpage
+\section*{Complementary error measures}
+\renewcommand{\arraystretch}{0.96}
+\noindent The same area weights and test cases are used for all entries. A small global bias can arise when positive and negative local errors cancel. The tables therefore pair bias with mean absolute error for the full set of methods.
+\newcommand{\errtable}[2]{
+\begin{center}
+\captionof{table}{#1 at \coarse{}. The columns are indexed by forecast lead in days.}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrrrr@{}}
+\toprule
+&\multicolumn{5}{c}{Mean absolute error}&\multicolumn{5}{c}{Signed bias}\\
+\cmidrule(lr){2-6}\cmidrule(l){7-11}
+Method&1&3&5&7&10&1&3&5&7&10\\\midrule
+\csname @@input\endcsname #2.tex 
+\bottomrule
+\end{tabular*}
+\end{center}}
+\errtable{Temperature (K)}{errorsT}
+\errtable{Geopotential (\zu)}{errorsZ}
+
+\begin{center}
+\captionof{table}{Sample standard deviation of test RMSE across seeds 11, 29 and 47. The units are mK for T and \zu{} for Z. This variation reflects model fitting with identical weather cases. The paired intervals instead vary the cases with fitted models held fixed.}
+\footnotesize
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrrrr@{}}
+\toprule
+&\multicolumn{5}{c}{Temperature (mK)}&\multicolumn{5}{c}{Geopotential (\zu)}\\
+\cmidrule(lr){2-6}\cmidrule(l){7-11}
+Network&1&3&5&7&10&1&3&5&7&10\\\midrule
+\csname @@input\endcsname sdrows.tex 
+\bottomrule
+\end{tabular*}
+\end{center}

@@ -1,0 +1,12 @@
+[
+ {"id":"T2m day 5 D","value":"0.8924","source":"paper/mainrows.tex"},
+ {"id":"T2m day 5 DH5","value":"0.8895","source":"paper/mainrows.tex"},
+ {"id":"T2m day 5 Simplex","value":"0.8931","source":"paper/mainrows.tex"},
+ {"id":"T2m day 10 DH5","value":"1.8245","source":"paper/mainrows.tex"},
+ {"id":"T2m day 10 Simplex","value":"1.8243","source":"paper/mainrows.tex"},
+ {"id":"Transfer day 5 DH5","value":"1.1314","source":"paper/finerows.tex"},
+ {"id":"Transfer day 5 D","value":"1.1338","source":"paper/finerows.tex"},
+ {"id":"Z500 day 10 CNN","value":"580.10","source":"paper/mainrows.tex"},
+ {"id":"Day 5 cold cases","value":"9521","source":"results/counts.tsv"},
+ {"id":"Day 5 hot cases","value":"26736","source":"results/counts.tsv"}
+]

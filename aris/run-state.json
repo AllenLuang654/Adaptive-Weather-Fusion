@@ -1,0 +1,78 @@
+{
+  "run_id": "awf",
+  "executor_model": "codex",
+  "executor_family": "openai",
+  "policy": {
+    "provisional_advances": true
+  },
+  "created": "2026-12-18T06:05:33Z",
+  "updated": "2026-12-18T06:22:47Z",
+  "gates": {},
+  "phases": [
+    {
+      "phase": "discovery",
+      "status": "provisional",
+      "artifact": "aris/IDEA_REPORT.md",
+      "verdict_id": "novelty",
+      "reviewer": "codex",
+      "reviewer_family": "openai",
+      "review_independence": "same-family",
+      "acceptance_status": "provisional",
+      "executor_model": "codex",
+      "executor_family": "openai",
+      "updated": "2026-12-18T06:08:15Z"
+    },
+    {
+      "phase": "implementation",
+      "status": "provisional",
+      "artifact": "src/study.py",
+      "verdict_id": "code-review",
+      "reviewer": "codex",
+      "reviewer_family": "openai",
+      "review_independence": "same-family",
+      "acceptance_status": "provisional",
+      "executor_model": "codex",
+      "executor_family": "openai",
+      "updated": "2026-12-18T06:11:24Z"
+    },
+    {
+      "phase": "experiments",
+      "status": "provisional",
+      "artifact": "results/scores.csv",
+      "verdict_id": "paired-check",
+      "reviewer": "codex",
+      "reviewer_family": "openai",
+      "review_independence": "same-family",
+      "acceptance_status": "provisional",
+      "executor_model": "codex",
+      "executor_family": "openai",
+      "updated": "2026-12-18T06:16:28Z"
+    },
+    {
+      "phase": "review",
+      "status": "provisional",
+      "artifact": "aris/REVIEW.md",
+      "verdict_id": "review-1",
+      "reviewer": "codex",
+      "reviewer_family": "openai",
+      "review_independence": "same-family",
+      "acceptance_status": "provisional",
+      "executor_model": "codex",
+      "executor_family": "openai",
+      "updated": "2026-12-18T06:16:28Z"
+    },
+    {
+      "phase": "writing",
+      "status": "provisional",
+      "artifact": "paper/Adaptive-Weather-Fusion.pdf",
+      "verdict_id": "manuscript-review",
+      "reviewer": "codex",
+      "reviewer_family": "openai",
+      "review_independence": "same-family",
+      "acceptance_status": "provisional",
+      "executor_model": "codex",
+      "executor_family": "openai",
+      "updated": "2026-12-18T06:22:47Z"
+    }
+  ]
+}
