@@ -1,0 +1,65 @@
+{
+  "run_id": "spatial",
+  "executor_model": "codex",
+  "executor_family": "openai",
+  "policy": {
+    "provisional_advances": true
+  },
+  "created": "2026-12-18T07:19:52Z",
+  "updated": "2026-12-18T07:19:53Z",
+  "gates": {},
+  "phases": [
+    {
+      "phase": "protocol",
+      "status": "done",
+      "artifact": "aris/SPATIAL_PLAN.md",
+      "verdict_id": null,
+      "reviewer": null,
+      "reviewer_family": null,
+      "review_independence": null,
+      "acceptance_status": null,
+      "executor_model": "codex",
+      "executor_family": "openai",
+      "updated": "2026-12-18T07:19:53Z"
+    },
+    {
+      "phase": "results",
+      "status": "done",
+      "artifact": "results/spatial-scores.csv",
+      "verdict_id": null,
+      "reviewer": null,
+      "reviewer_family": null,
+      "review_independence": null,
+      "acceptance_status": null,
+      "executor_model": "codex",
+      "executor_family": "openai",
+      "updated": "2026-12-18T07:19:53Z"
+    },
+    {
+      "phase": "manuscript",
+      "status": "done",
+      "artifact": "paper/Adaptive-Weather-Fusion.pdf",
+      "verdict_id": null,
+      "reviewer": null,
+      "reviewer_family": null,
+      "review_independence": null,
+      "acceptance_status": null,
+      "executor_model": "codex",
+      "executor_family": "openai",
+      "updated": "2026-12-18T07:19:53Z"
+    },
+    {
+      "phase": "audit",
+      "status": "provisional",
+      "artifact": "aris/SPATIAL_REPORT.md",
+      "verdict_id": "spatial-audit",
+      "reviewer": "codex",
+      "reviewer_family": "openai",
+      "review_independence": "same-family",
+      "acceptance_status": "provisional",
+      "executor_model": "codex",
+      "executor_family": "openai",
+      "updated": "2026-12-18T07:19:53Z"
+    }
+  ]
+}

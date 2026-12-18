@@ -12,7 +12,7 @@ Field&Period&Method&Day 1&Day 3&Day 5&Day 7&Day 10\\\midrule
 \csname @@input\endcsname periodrows.tex
 \bottomrule\end{tabular*}
 \end{center}
-\par The gate itself is inexpensive. On an arm64 CPU using one PyTorch thread, a forward pass over 2,048 cells took a median of 0.158\,ms, increasing to 1.944\,ms for 29,040 cells. We timed 200 passes after 25 warm-ups with preassembled features. These measurements exclude base forecasts, feature preparation, storage access and data delivery.
+\par The pointwise DH5 gate uses 211 parameters. On an arm64 CPU using one PyTorch thread, a forward pass over 2,048 cells took a median of 0.158\,ms, increasing to 1.944\,ms for 29,040 cells. We timed 200 passes after 25 warm-ups with preassembled features. These measurements exclude base forecasts, feature preparation, storage access and data delivery.
 \clearpage
 \section*{B. Pooled uncertainty and refitted windows}
 \begin{center}
@@ -68,7 +68,8 @@ Method&Day 1&Day 3&Day 5&Day 7&Day 10&Day 1&Day 3&Day 5&Day 7&Day 10\\
 \label{fig:lat}
 \end{center}
 \clearpage
-\section*{D. Original paired intervals and threshold events}
+\section*{D. Paired intervals and threshold events}
+\begingroup\setlength{\topsep}{2pt}
 \noindent\textbf{Reading the tables.} T denotes \coarse{} temperature, Z denotes \coarse{} geopotential, and F denotes \fine{} temperature. For each difference, a negative number favors the first method. Intervals are unadjusted and conditional on the trained fits. Changing the block length from seven days to three or fourteen days preserves the zero-crossing classification of the DH5 versus D intervals. For example, at day five the T interval in mK is $[-3.74,-2.11]$ with three-day blocks and $[-4.03,-2.03]$ with fourteen-day blocks.
 
 \begin{center}
@@ -87,19 +88,20 @@ Field&Day&Diff.&Interval&Diff.&Interval&Diff.&Interval\\\midrule
 
 \begin{center}
 \captionof{table}{Cold and hot temperature events at \coarse. POD is hits divided by hits plus misses. FAR is false alarms divided by hits plus false alarms. The final column of each group gives RMSE in K on observed events. Each metric uses area weights.}
-\small
+\footnotesize\renewcommand{\arraystretch}{.86}
 \begin{tabular*}{.96\linewidth}{@{\extracolsep{\fill}}rlrrrrrrrr@{}}
 \toprule
 &&\multicolumn{4}{c}{Below the 5th percentile}&\multicolumn{4}{c}{Above the 95th percentile}\\
 \cmidrule(lr){3-6}\cmidrule(l){7-10}
 Day&Method&CSI&POD&FAR&RMSE&CSI&POD&FAR&RMSE\\\midrule
-\csname @@input\endcsname eventrows.tex
+\csname @@input\endcsname allEvents.tex
 \bottomrule
 \end{tabular*}
 \end{center}
-\noindent Day five includes 9,521 cold and 26,736 hot cell--time observations before area weighting. Counts can differ because thresholds come from a different period and the valid dates change with lead. The repository includes the complete event counts and all model variants. The table compares the four methods most directly relevant to the incremental effect of history.
+\noindent Day five includes 9,521 cold and 26,736 hot cell--time observations before area weighting. Neural scores average three seeds.
 
 \clearpage
+\endgroup
 \section*{E. Original error measures and seed variation}
 \renewcommand{\arraystretch}{0.96}
 \noindent The same area weights and test cases are used for all entries. A small global bias can arise when positive and negative local errors cancel. The tables therefore pair bias with mean absolute error for the full set of methods.
@@ -131,3 +133,84 @@ Network&1&3&5&7&10&1&3&5&7&10\\\midrule
 \bottomrule
 \end{tabular*}
 \end{center}
+
+\clearpage
+\renewcommand{\arraystretch}{.96}
+\section*{F. Day-five ablations and spatial verification}
+\begin{center}
+\captionof{table}{Day-five RMSE by period and pooled across all 398 starts. Columns 1--3 follow Table~\ref{tab:split}. SD is the sample standard deviation of the five pooled scores across seeds. BC is deterministic.}
+\footnotesize
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrrrr@{}}
+\toprule
+&\multicolumn{5}{c}{Temperature (K)}&\multicolumn{5}{c}{Geopotential (\zu)}\\
+\cmidrule(lr){2-6}\cmidrule(l){7-11}
+Method & 1 & 2 & 3 & Pooled & SD & 1 & 2 & 3 & Pooled & SD\\\midrule
+\csname @@input\endcsname spacerows.tex
+\bottomrule\end{tabular*}
+\end{center}
+\begin{center}
+\captionof{table}{Pooled day-five differences (A minus B). The first 95\% interval resamples seven-day blocks within each period. The second also resamples five training seeds. All intervals here are pointwise.}
+\footnotesize\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrr@{}}
+\toprule
+&&\multicolumn{3}{c}{Temperature (mK)}&\multicolumn{3}{c}{Geopotential (\zu)}\\
+\cmidrule(lr){3-5}\cmidrule(l){6-8}
+A&B&Diff.&Weather&Crossed&Diff.&Weather&Crossed\\\midrule
+\csname @@input\endcsname crossrows.tex
+\bottomrule\end{tabular*}
+\end{center}
+\begin{center}
+\captionof{table}{Temperature contrast and contrast error over 154 starts. T and F denote the coarse and fine grids. S denotes Simplex and H denotes DH5. The final column in each group applies BC to H. Neural scores average the three original seeds.}
+\footnotesize
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrrrr@{}}
+\toprule
+&&\multicolumn{4}{c}{RMS contrast relative to ERA5}&\multicolumn{4}{c}{RMSE of differences (K)}\\
+\cmidrule(lr){3-6}\cmidrule(l){7-10}
+Grid&Day&S&BC&H&H+BC&S&BC&H&H+BC\\\midrule
+\csname @@input\endcsname edgerows.tex
+\bottomrule\end{tabular*}
+\end{center}
+\noindent For each eastward and northward edge $(i,j)$, take $\Delta f=f_j-f_i$ with weight $(A_i+A_j)/2$. Longitude wraps and latitude stops at the outer row. Pool edges and starts before taking the weighted RMS. Report $\mathrm{RMS}(\Delta f)/\mathrm{RMS}(\Delta y)$ and $\mathrm{RMS}(\Delta f-\Delta y)$. These grid increments have no distance normalization. Compare methods within a grid.
+
+\clearpage
+\section*{G. Additional forecast diagnostics}
+\begin{center}
+\centering
+\includegraphics[width=.76\textwidth]{rank.pdf}
+\captionof{figure}{Forecast ranking and learned weights during October--December on the \coarse{} grid. Panels a and b show percentage changes in RMSE relative to the equal average. Negative values favor the plotted forecast. Panel c shows DH5 temperature weights averaged over area, initialization and training seed. FuXi receives more weight than GraphCast at the two longest leads.}
+\label{fig:rank}
+\end{center}
+\begin{center}
+\centering
+\includegraphics[width=.76\textwidth]{daily.pdf}
+\captionof{figure}{Daily change in day-five temperature RMSE over all three test periods. Each bar compares DH5 with D using both starts on a UTC day. Teal denotes a decrease and orange an increase. The dark curve is a centered seven-day mean within each period. Vertical rules mark new fits. The curve is for display only.}
+\label{fig:daily}
+\end{center}
+\begin{center}
+\centering
+\includegraphics[width=.76\textwidth]{correction.pdf}
+\captionof{figure}{Three changes in pooled RMSE with pointwise 95\% intervals. Blue isolates history in the convex gate. Orange measures the effect of subtracting recent signed bias from Simplex. Green repeats the blue comparison after both gates receive the same correction. The first and third contrasts differ because squared loss depends on the residual error.}
+\label{fig:correction}
+\end{center}
+\clearpage
+\section*{H. Window sensitivity and temperature events}
+\begin{center}
+\centering
+\includegraphics[width=.88\textwidth]{window.pdf}
+\captionof{figure}{Percentage change from a matched D baseline in October--December. Teal indicates lower RMSE. Temperature and geopotential scales saturate at 1.0\% and 0.25\%. Supplement B gives all five leads.}
+\label{fig:window}
+\end{center}
+
+\begin{center}
+\centering
+\includegraphics[width=.76\textwidth]{conditions.pdf}
+\captionof{figure}{Conditions at issuance and verification on the original test. Panels a and b group cases by the current forecast range from the lowest to highest training quintile. Panel c shows the change in the critical success index for hot and cold thresholds in percentage points. Lower is better in a and b, higher in c. All changes compare DH5 with D.}
+\label{fig:conditions}
+\end{center}
+\subsection*{Do the models need to disagree?}
+We bin the original test by the range of the three current predictions. Cutoffs are area-weighted training quintiles per variable and lead. At day one, temperature RMSE changes by $-0.01\%$ in the lowest bin and $-1.10\%$ in the highest (Fig.~\ref{fig:conditions}). A convex blend has little freedom when inputs agree. At day five the largest relative gain occurs in the second quintile, so a large spread alone is an unreliable activation rule.
+
+\subsection*{Temperature threshold events}
+For each coarse cell, calendar month and UTC slot, we estimate the 5th and 95th percentiles of ERA5 temperature from 1991--2019. We compare forecasts and references with the same thresholds. The critical success index (CSI) divides area-weighted hits by the sum of hits, misses and false alarms. At day five the hot CSI rises from 0.468 for D to 0.474 for DH5. The cold CSI rises from 0.446 to 0.459. Yet the cold-case RMSE of DH5 is 0.993\,K, higher than the 0.976\,K of Simplex. A better classification can coexist with larger errors on actual cold cases. With correction, DH5+BC raises cold CSI to 0.474 versus 0.465 for BC. On observed cold cases BC has lower RMSE (0.958 versus 0.977\,K). These diagnostics count cell--time events, so a long-lived system contributes multiple observations.
+
+Conditioning an error score on observed extremes can reward a forecast that overpredicts events \cite{dilemma}. We therefore report conditional errors alongside hit rates and false alarms computed over the full sample. Percentile exceedances on a coarse grid are distinct from local records or heat-wave episodes.

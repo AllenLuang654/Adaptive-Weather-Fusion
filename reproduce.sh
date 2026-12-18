@@ -10,6 +10,7 @@ case "${1:-all}" in
     "$python_bin" src/check_data.py
     "$python_bin" src/test_study.py
     "$python_bin" src/test_revision.py
+    "$python_bin" src/test_spatial.py
     "$python_bin" src/study.py smoke
     "$python_bin" src/study.py T Z F
     "$python_bin" src/benchmark.py
@@ -18,6 +19,10 @@ case "${1:-all}" in
     "$python_bin" src/expand.py factorial TZ
     "$python_bin" src/diagnostics.py
     "$python_bin" src/revision_stats.py pack
+    "$python_bin" src/spatial.py TZ
+    "$python_bin" src/structure.py
+    "$python_bin" src/spatial_report.py pack
+    "$python_bin" src/recalibrate.py
     ;;
   report) "$python_bin" src/revision_stats.py ;;
   *) echo "Usage: bash reproduce.sh [all|report]" >&2; exit 2 ;;
@@ -29,3 +34,5 @@ esac
 "$python_bin" src/counts.py
 "$python_bin" src/revision_figures.py
 "$python_bin" src/check_report.py
+"$python_bin" src/spatial_report.py
+"$python_bin" src/spatial_plots.py

@@ -1,0 +1,97 @@
+[
+  {
+    "id": "T D",
+    "value": "0.93564",
+    "source": "paper/spacerows.tex"
+  },
+  {
+    "id": "T DH5",
+    "value": "0.93391",
+    "source": "paper/spacerows.tex"
+  },
+  {
+    "id": "T Joint",
+    "value": "0.92754",
+    "source": "paper/spacerows.tex"
+  },
+  {
+    "id": "T Space",
+    "value": "0.92871",
+    "source": "paper/spacerows.tex"
+  },
+  {
+    "id": "T Fast",
+    "value": "0.92859",
+    "source": "paper/spacerows.tex"
+  },
+  {
+    "id": "T Refit",
+    "value": "0.92577",
+    "source": "paper/spacerows.tex"
+  },
+  {
+    "id": "T DH5BC",
+    "value": "0.92551",
+    "source": "paper/spacerows.tex"
+  },
+  {
+    "id": "Z Space",
+    "value": "241.622",
+    "source": "paper/spacerows.tex"
+  },
+  {
+    "id": "Z Joint",
+    "value": "241.289",
+    "source": "paper/spacerows.tex"
+  },
+  {
+    "id": "T Space minus Joint",
+    "value": "$+1.165$",
+    "source": "paper/crossrows.tex"
+  },
+  {
+    "id": "T Joint minus Signed",
+    "value": "$-6.178$",
+    "source": "paper/crossrows.tex"
+  },
+  {
+    "id": "T Refit minus DH5BC",
+    "value": "$+0.268$",
+    "source": "paper/crossrows.tex"
+  },
+  {
+    "id": "T Fast minus Slow",
+    "value": "$-0.411$",
+    "source": "paper/crossrows.tex"
+  },
+  {
+    "id": "BC day 5 fine",
+    "value": "1.1175",
+    "source": "paper/extraFine.tex"
+  },
+  {
+    "id": "DH5BC day 5 fine",
+    "value": "1.1171",
+    "source": "paper/extraFine.tex"
+  },
+  {
+    "id": "fine BC contrast",
+    "value": "0.9472",
+    "source": "paper/edgerows.tex"
+  },
+  {
+    "id": "fine BC edge error",
+    "value": "0.6801",
+    "source": "paper/edgerows.tex"
+  },
+  {
+    "id": "day 5 BC cold conditional RMSE",
+    "value": "0.958",
+    "source": "paper/allEvents.tex"
+  },
+  {
+    "id": "day 5 DH5BC cold conditional RMSE",
+    "value": "0.977",
+    "source": "paper/allEvents.tex"
+  }
+]
