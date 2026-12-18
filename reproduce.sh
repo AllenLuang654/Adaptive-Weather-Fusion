@@ -9,12 +9,17 @@ case "${1:-all}" in
     "$python_bin" src/prepare.py T Z climate F
     "$python_bin" src/check_data.py
     "$python_bin" src/test_study.py
+    "$python_bin" src/test_revision.py
     "$python_bin" src/study.py smoke
     "$python_bin" src/study.py T Z F
     "$python_bin" src/benchmark.py
     "$python_bin" src/latitude.py calculate
+    "$python_bin" src/expand.py forward TZ
+    "$python_bin" src/expand.py factorial TZ
+    "$python_bin" src/diagnostics.py
+    "$python_bin" src/revision_stats.py pack
     ;;
-  report) ;;
+  report) "$python_bin" src/revision_stats.py ;;
   *) echo "Usage: bash reproduce.sh [all|report]" >&2; exit 2 ;;
 esac
 "$python_bin" src/summary.py
@@ -22,3 +27,5 @@ esac
 "$python_bin" src/tables.py
 "$python_bin" src/latitude.py
 "$python_bin" src/counts.py
+"$python_bin" src/revision_figures.py
+"$python_bin" src/check_report.py

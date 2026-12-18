@@ -20,15 +20,15 @@ seeds = [11, 29, 47]
 configs = {"Geo": 5, "D": 5, "H": 5, "DH1": 1, "DH5": 5, "DH10": 10}
 
 
-def history(err, d, lag):
+def history(err, d, lag, width=28):
     # Last eligible initialization, inclusive. Earlier incomplete rows remain NaN.
     cut = np.arange(len(err)) - 2 * (d + lag) + 1
     cs = np.concatenate(
         [np.zeros_like(err[:1], dtype="f8"), np.cumsum(err.astype("f8") ** 2, axis=0)]
     )
     out = np.full_like(err, np.nan)
-    ok = cut >= 28
-    out[ok] = np.sqrt((cs[cut[ok]] - cs[cut[ok] - 28]) / 28)
+    ok = cut >= width
+    out[ok] = np.sqrt((cs[cut[ok]] - cs[cut[ok] - width]) / width)
     return out
 
 
@@ -49,7 +49,7 @@ def gate(size=9):
     )
 
 
-def fit(x, e, a, seed, steps):
+def fit(x, e, a, seed, steps, training=train, validation=val):
     torch.manual_seed(seed)
     net = gate(x.shape[-1])
     opt = torch.optim.Adam(net.parameters(), lr=0.012)
@@ -59,8 +59,8 @@ def fit(x, e, a, seed, steps):
             torch.from_numpy(np.tile(a, len(x[sl])))
         ]
 
-    X, E, A = tensors(train)
-    V, R, B = tensors(val)
+    X, E, A = tensors(training)
+    V, R, B = tensors(validation)
     best = np.inf
     for j in range(1, steps + 1):
         idx = torch.randint(len(X), (2048,))

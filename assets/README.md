@@ -1,0 +1,1 @@
+The 1:110m coastline comes from [Natural Earth](https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-coastline/). The public-domain [GeoJSON file](https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_110m_coastline.geojson) is included for offline regeneration of the map.

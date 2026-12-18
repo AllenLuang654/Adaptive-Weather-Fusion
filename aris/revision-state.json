@@ -1,0 +1,65 @@
+{
+  "run_id": "revision",
+  "executor_model": "codex",
+  "executor_family": "openai",
+  "policy": {
+    "provisional_advances": true
+  },
+  "created": "2026-12-18T06:28:35Z",
+  "updated": "2026-12-18T06:52:10Z",
+  "gates": {},
+  "phases": [
+    {
+      "phase": "protocol",
+      "status": "provisional",
+      "artifact": "aris/REVISION_PLAN.md",
+      "verdict_id": "revision-review",
+      "reviewer": "codex",
+      "reviewer_family": "openai",
+      "review_independence": "same-family",
+      "acceptance_status": "provisional",
+      "executor_model": "codex",
+      "executor_family": "openai",
+      "updated": "2026-12-18T06:52:09Z"
+    },
+    {
+      "phase": "implementation",
+      "status": "provisional",
+      "artifact": "src/expand.py",
+      "verdict_id": "revision-review",
+      "reviewer": "codex",
+      "reviewer_family": "openai",
+      "review_independence": "same-family",
+      "acceptance_status": "provisional",
+      "executor_model": "codex",
+      "executor_family": "openai",
+      "updated": "2026-12-18T06:52:09Z"
+    },
+    {
+      "phase": "results",
+      "status": "done",
+      "artifact": "results/forward-scores.csv",
+      "verdict_id": null,
+      "reviewer": null,
+      "reviewer_family": null,
+      "review_independence": null,
+      "acceptance_status": null,
+      "executor_model": "codex",
+      "executor_family": "openai",
+      "updated": "2026-12-18T06:52:09Z"
+    },
+    {
+      "phase": "manuscript",
+      "status": "done",
+      "artifact": "paper/Adaptive-Weather-Fusion.pdf",
+      "verdict_id": null,
+      "reviewer": null,
+      "reviewer_family": null,
+      "review_independence": null,
+      "acceptance_status": null,
+      "executor_model": "codex",
+      "executor_family": "openai",
+      "updated": "2026-12-18T06:52:10Z"
+    }
+  ]
+}

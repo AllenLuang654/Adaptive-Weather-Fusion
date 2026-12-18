@@ -1,6 +1,74 @@
 \onecolumn
 \captionsetup{hypcap=false}
-\section*{Supplementary results}
+
+\section*{A. Forward tests and interval estimates}
+The test periods are disjoint by issue time. Each fit uses the dates specified in Table~\ref{tab:split}. The last period ends on December 16. T denotes temperature and Z denotes geopotential on the \coarse{} grid. The reported scores are seed means for neural networks and single evaluations for the statistical methods. Both corrected gates use the signed error field fitted for BC.
+\begin{center}
+\captionof{table}{RMSE by test period. Units are K for T and \zu{} for Z. BC is the bias-corrected Simplex.}
+\footnotesize\renewcommand{\arraystretch}{.97}
+\begin{tabular*}{.96\linewidth}{@{\extracolsep{\fill}}lllrrrrr@{}}
+\toprule
+Field&Period&Method&Day 1&Day 3&Day 5&Day 7&Day 10\\\midrule
+\csname @@input\endcsname periodrows.tex
+\bottomrule\end{tabular*}
+\end{center}
+\par The gate itself is inexpensive. On an arm64 CPU using one PyTorch thread, a forward pass over 2,048 cells took a median of 0.158\,ms, increasing to 1.944\,ms for 29,040 cells. We timed 200 passes after 25 warm-ups with preassembled features. These measurements exclude base forecasts, feature preparation, storage access and data delivery.
+\clearpage
+\section*{B. Pooled uncertainty and refitted windows}
+\begin{center}
+\captionof{table}{Pooled RMSE differences with 95\% intervals. T is in millikelvin, Z in \zu. The first pair uses simultaneous intervals for all ten differences. The other two pairs use pointwise intervals. Negative values favor the first method.}
+\footnotesize\setlength{\tabcolsep}{2.7pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+&&\multicolumn{2}{c}{DH5 minus D}&\multicolumn{2}{c}{DH5 minus Shift}&\multicolumn{2}{c}{DH5+BC minus D+BC}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(l){7-8}
+Field&Day&Diff.&Interval&Diff.&Interval&Diff.&Interval\\\midrule
+\csname @@input\endcsname jointrows.tex
+\bottomrule\end{tabular*}
+\end{center}
+\newcommand{\windowtable}[2]{
+\begin{center}
+\captionof{table}{#1. Relative RMSE change (\%) against D in the matched 96-start warm-up experiment. Each row uses a separately fitted gate with the indicated window length and verification delay, both in days.}
+\footnotesize
+\begin{tabular*}{.89\linewidth}{@{\extracolsep{\fill}}rrrrrrr@{}}
+\toprule
+Window&Delay&Day 1&Day 3&Day 5&Day 7&Day 10\\\midrule
+\csname @@input\endcsname #2.tex
+\bottomrule\end{tabular*}
+\end{center}}
+\windowtable{Temperature}{windowT}
+\windowtable{Geopotential}{windowZ}
+\clearpage
+\section*{C. Original October--December comparisons}
+\begin{center}
+\centering
+\captionof{table}{Test RMSE on the common \coarse{} grid. Lower is better. Fixed1 and Fixed10 change the input lag of the fitted DH5 network.}
+\label{tab:main}
+\footnotesize\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lrrrrrrrrrr@{}}
+\toprule
+&\multicolumn{5}{c}{2\,m temperature (K)}&\multicolumn{5}{c}{500\,hPa geopotential (\zu)}\\
+\cmidrule(lr){2-6}\cmidrule(l){7-11}
+Method&Day 1&Day 3&Day 5&Day 7&Day 10&Day 1&Day 3&Day 5&Day 7&Day 10\\
+\midrule
+\csname @@input\endcsname mainrows.tex
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{center}
+\centering
+\includegraphics[width=.80\textwidth]{history.pdf}
+\captionof{figure}{Incremental error of DH5 relative to two comparators. Each paired RMSE difference and its pointwise 95\% interval are divided by the comparator's observed test RMSE and multiplied by 100. Negative values favor DH5. Panel c uses the same weather cases on a finer grid. Horizontal offsets separate the intervals at each lead.}
+\label{fig:history}
+\end{center}
+\begin{center}
+\centering
+\includegraphics[width=.80\textwidth]{latitude.pdf}
+\captionof{figure}{Percentage change in regional RMSE from D to DH5 on the \coarse{} grid. Each entry uses an area-weighted score calculated within the indicated band and averaged across three fits. Teal marks improvement and orange marks degradation. Colors saturate at 1.6\% in either direction. }
+\label{fig:lat}
+\end{center}
+\clearpage
+\section*{D. Original paired intervals and threshold events}
 \noindent\textbf{Reading the tables.} T denotes \coarse{} temperature, Z denotes \coarse{} geopotential, and F denotes \fine{} temperature. For each difference, a negative number favors the first method. Intervals are unadjusted and conditional on the trained fits. Changing the block length from seven days to three or fourteen days preserves the zero-crossing classification of the DH5 versus D intervals. For example, at day five the T interval in mK is $[-3.74,-2.11]$ with three-day blocks and $[-4.03,-2.03]$ with fourteen-day blocks.
 
 \begin{center}
@@ -12,7 +80,7 @@
 & &\multicolumn{2}{c}{DH5 minus D}&\multicolumn{2}{c}{DH5 minus Simplex}&\multicolumn{2}{c}{Fixed1 minus Fixed10}\\
 \cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(l){7-8}
 Field&Day&Diff.&Interval&Diff.&Interval&Diff.&Interval\\\midrule
-\csname @@input\endcsname cirows.tex 
+\csname @@input\endcsname cirows.tex
 \bottomrule
 \end{tabular*}
 \end{center}
@@ -25,14 +93,14 @@ Field&Day&Diff.&Interval&Diff.&Interval&Diff.&Interval\\\midrule
 &&\multicolumn{4}{c}{Below the 5th percentile}&\multicolumn{4}{c}{Above the 95th percentile}\\
 \cmidrule(lr){3-6}\cmidrule(l){7-10}
 Day&Method&CSI&POD&FAR&RMSE&CSI&POD&FAR&RMSE\\\midrule
-\csname @@input\endcsname eventrows.tex 
+\csname @@input\endcsname eventrows.tex
 \bottomrule
 \end{tabular*}
 \end{center}
 \noindent Day five includes 9,521 cold and 26,736 hot cell--time observations before area weighting. Counts can differ because thresholds come from a different period and the valid dates change with lead. The repository includes the complete event counts and all model variants. The table compares the four methods most directly relevant to the incremental effect of history.
 
 \clearpage
-\section*{Complementary error measures}
+\section*{E. Original error measures and seed variation}
 \renewcommand{\arraystretch}{0.96}
 \noindent The same area weights and test cases are used for all entries. A small global bias can arise when positive and negative local errors cancel. The tables therefore pair bias with mean absolute error for the full set of methods.
 \newcommand{\errtable}[2]{
@@ -44,7 +112,7 @@ Day&Method&CSI&POD&FAR&RMSE&CSI&POD&FAR&RMSE\\\midrule
 &\multicolumn{5}{c}{Mean absolute error}&\multicolumn{5}{c}{Signed bias}\\
 \cmidrule(lr){2-6}\cmidrule(l){7-11}
 Method&1&3&5&7&10&1&3&5&7&10\\\midrule
-\csname @@input\endcsname #2.tex 
+\csname @@input\endcsname #2.tex
 \bottomrule
 \end{tabular*}
 \end{center}}
@@ -59,7 +127,7 @@ Method&1&3&5&7&10&1&3&5&7&10\\\midrule
 &\multicolumn{5}{c}{Temperature (mK)}&\multicolumn{5}{c}{Geopotential (\zu)}\\
 \cmidrule(lr){2-6}\cmidrule(l){7-11}
 Network&1&3&5&7&10&1&3&5&7&10\\\midrule
-\csname @@input\endcsname sdrows.tex 
+\csname @@input\endcsname sdrows.tex
 \bottomrule
 \end{tabular*}
 \end{center}

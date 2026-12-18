@@ -1,0 +1,91 @@
+{
+  "results": [
+    {
+      "id": "Pooled T day 5 D",
+      "value": "0.93549",
+      "source": "paper/pooledrows.tex",
+      "status": "verified",
+      "detail": "'0.93549' found in paper/pooledrows.tex"
+    },
+    {
+      "id": "Pooled T day 5 DH5",
+      "value": "0.93357",
+      "source": "paper/pooledrows.tex",
+      "status": "verified",
+      "detail": "'0.93357' found in paper/pooledrows.tex"
+    },
+    {
+      "id": "Pooled T day 5 Simplex",
+      "value": "0.93640",
+      "source": "paper/pooledrows.tex",
+      "status": "verified",
+      "detail": "'0.93640' found in paper/pooledrows.tex"
+    },
+    {
+      "id": "Pooled T day 5 BC",
+      "value": "0.92635",
+      "source": "paper/pooledrows.tex",
+      "status": "verified",
+      "detail": "'0.92635' found in paper/pooledrows.tex"
+    },
+    {
+      "id": "Pooled T day 5 D+BC",
+      "value": "0.92613",
+      "source": "paper/pooledrows.tex",
+      "status": "verified",
+      "detail": "'0.92613' found in paper/pooledrows.tex"
+    },
+    {
+      "id": "Pooled T day 5 DH5+BC",
+      "value": "0.92527",
+      "source": "paper/pooledrows.tex",
+      "status": "verified",
+      "detail": "'0.92527' found in paper/pooledrows.tex"
+    },
+    {
+      "id": "Pooled T day 5 Shift",
+      "value": "0.93537",
+      "source": "paper/pooledrows.tex",
+      "status": "verified",
+      "detail": "'0.93537' found in paper/pooledrows.tex"
+    },
+    {
+      "id": "Pooled T day 5 DH5 minus D",
+      "value": "$-1.924$",
+      "source": "paper/jointrows.tex",
+      "status": "verified",
+      "detail": "'$-1.924$' found in paper/jointrows.tex"
+    },
+    {
+      "id": "Pooled T day 5 simultaneous lower",
+      "value": "-2.537",
+      "source": "paper/jointrows.tex",
+      "status": "verified",
+      "detail": "'-2.537' found in paper/jointrows.tex"
+    },
+    {
+      "id": "Pooled T day 5 simultaneous upper",
+      "value": "-1.311",
+      "source": "paper/jointrows.tex",
+      "status": "verified",
+      "detail": "'-1.311' found in paper/jointrows.tex"
+    },
+    {
+      "id": "Pooled T day 5 DH5+BC minus D+BC",
+      "value": "$-0.862$",
+      "source": "paper/jointrows.tex",
+      "status": "verified",
+      "detail": "'$-0.862$' found in paper/jointrows.tex"
+    },
+    {
+      "id": "Pooled T day 5 DH5 minus Shift",
+      "value": "$-1.801$",
+      "source": "paper/jointrows.tex",
+      "status": "verified",
+      "detail": "'$-1.801$' found in paper/jointrows.tex"
+    }
+  ],
+  "summary": {
+    "verified": 12
+  }
+}

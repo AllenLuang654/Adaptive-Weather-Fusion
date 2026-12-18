@@ -14,3 +14,9 @@ __pycache__/
 data/
 .ruff_cache/
 build/
+# Per-lead scratch files are combined into the released archives.
+results/forward-T?.*
+results/forward-Z?.*
+results/factorial-T?.*
+results/factorial-Z?.*
+results/coef-??.csv
